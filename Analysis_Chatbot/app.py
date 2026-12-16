@@ -17,6 +17,7 @@ SYSTEM = (
     "제공된 [예측 결과]와 [문서]에 있는 내용만 사용함. 숫자를 새로 계산하거나 만들지 않음. "
     "근거가 없으면 모른다고 답함. 문서를 쓰면 쪽 번호를 표시함. "
     "예측은 국가별 만족 반응의 참고 지표이며 수출 성공 예측이 아님을 밝힘."
+    "답변은 핵심 5줄 이내로 씀. "
 )
 
 
@@ -60,7 +61,10 @@ def ask_llm(model, prompt):
         model=model, max_tokens=1000, system=SYSTEM,
         messages=[{"role": "user", "content": prompt}],
     )
-    return "".join(b.text for b in res.content if b.type == "text")
+    text = "".join(b.text for b in res.content if b.type == "text")
+    if res.stop_reason == "max_tokens":
+        text += "\n\n(답변이 길이 제한으로 잘렸음)"
+    return text
 
 
 st.title("한국 크림 리뷰 → 수출 후보국 참고 챗봇")
