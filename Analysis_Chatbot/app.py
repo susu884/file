@@ -67,7 +67,7 @@ st.title("한국 크림 리뷰 → 수출 후보국 참고 챗봇")
 st.caption("만족 반응 참고 지표임. 판매량·시장 규모·규제는 반영하지 않음. "
            "학습 데이터는 수작업 정제를 거쳤고, 신규 입력에는 적용하지 않음.")
 
-provider = st.sidebar.radio("답변 생성", ["사용 안 함", "Claude API"])
+provider = st.sidebar.radio("답변 생성", ["사용 안 함", "Claude API"], index=1)
 model = ""
 if provider == "Claude API":
     model = st.sidebar.text_input("모델", "claude-sonnet-5-5")
