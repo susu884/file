@@ -6,4 +6,3 @@ xgboost
 kiwipiepy
 joblib
 anthropic
-ollama

@@ -54,34 +54,25 @@ def predict_table(reviews):
     return table, rates
 
 
-def ask_llm(provider, model, prompt):
-    if provider == "Claude API":
-        import anthropic
-        res = anthropic.Anthropic().messages.create(
-            model=model, max_tokens=1000, system=SYSTEM,
-            messages=[{"role": "user", "content": prompt}],
-        )
-        return "".join(b.text for b in res.content if b.type == "text")
-    from ollama import chat
-    res = chat(model=model, messages=[
-        {"role": "system", "content": SYSTEM},
-        {"role": "user", "content": prompt},
-    ])
-    return res.message.content
+def ask_llm(model, prompt):
+    import anthropic
+    res = anthropic.Anthropic().messages.create(
+        model=model, max_tokens=1000, system=SYSTEM,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return "".join(b.text for b in res.content if b.type == "text")
 
 
 st.title("한국 크림 리뷰 → 수출 후보국 참고 챗봇")
 st.caption("만족 반응 참고 지표임. 판매량·시장 규모·규제는 반영하지 않음. "
            "학습 데이터는 수작업 정제를 거쳤고, 신규 입력에는 적용하지 않음.")
 
-provider = st.sidebar.radio("답변 생성", ["사용 안 함", "Claude API", "로컬(Ollama)"])
+provider = st.sidebar.radio("답변 생성", ["사용 안 함", "Claude API"])
 model = ""
 if provider == "Claude API":
     model = st.sidebar.text_input("모델", "claude-sonnet-5-5")
     if not os.getenv("ANTHROPIC_API_KEY"):
         st.sidebar.warning("환경변수 ANTHROPIC_API_KEY 필요")
-elif provider == "로컬(Ollama)":
-    model = st.sidebar.text_input("내려받은 모델 이름")
 
 raw = st.text_area("한국어 리뷰 (한 줄에 1건)")
 if st.button("예측"):
@@ -108,7 +99,7 @@ if question:
         if provider != "사용 안 함" and model:
             context = "\n\n".join(f"({no}쪽) {t}" for no, t in docs)
             try:
-                st.write(ask_llm(provider, model,
+                st.write(ask_llm(model,
                                  f"[예측 결과]\n{result_text}\n\n[문서]\n{context}\n\n[질문]\n{question}"))
             except Exception as e:
                 st.error(f"답변 생성 실패: {e}")
